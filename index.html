@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph DSA — Interview Playbook</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3a;
+  --text: #e0e0e8;
+  --text-dim: #8888a0;
+  --accent1: #ff6b4a;
+  --accent2: #4ae0ff;
+  --accent3: #c084fc;
+  --accent4: #4ade80;
+  --accent5: #fbbf24;
+  --danger: #ef4444;
+  --code-bg: #0d0d14;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--accent1); color: var(--bg); }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* ========== HEADER ========== */
+.hero {
+  padding: 60px 0 40px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #14141f 0%, var(--bg) 100%);
+}
+.hero h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent1), var(--accent3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -1px;
+}
+.hero .sub {
+  color: var(--text-dim);
+  margin-top: 8px;
+  font-size: 0.95rem;
+}
+.priority-bar {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.priority-bar .pb {
+  font-size: 0.72rem;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.pb-1 { background: var(--accent1)22; color: var(--accent1); border: 1px solid var(--accent1)44; }
+.pb-2 { background: var(--accent2)22; color: var(--accent2); border: 1px solid var(--accent2)44; }
+.pb-3 { background: var(--accent3)22; color: var(--accent3); border: 1px solid var(--accent3)44; }
+.pb-4 { background: var(--accent4)22; color: var(--accent4); border: 1px solid var(--accent4)44; }
+.pb-5 { background: var(--accent5)22; color: var(--accent5); border: 1px solid var(--accent5)44; }
+
+/* ========== NAV ========== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg)ee;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+  overflow-x: auto;
+}
+.nav-inner {
+  display: flex;
+  gap: 4px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.nav-btn {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--text-dim);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.nav-btn:hover { color: var(--text); border-color: var(--border); }
+.nav-btn.active { background: var(--accent1)18; color: var(--accent1); border-color: var(--accent1)44; }
+
+/* ========== SECTIONS ========== */
+.section { display: none; padding: 40px 0 60px; }
+.section.active { display: block; }
+
+h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 24px;
+  letter-spacing: -0.5px;
+}
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 28px 0 12px;
+  color: var(--accent2);
+}
+h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 20px 0 8px;
+  color: var(--accent3);
+}
+
+/* ========== CARDS ========== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.card-header .tag {
+  font-size: 0.65rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.card-header h3 { margin: 0; flex: 1; }
+.card-header .arrow {
+  color: var(--text-dim);
+  transition: transform 0.2s;
+  font-size: 0.8rem;
+}
+.card.open .arrow { transform: rotate(90deg); }
+.card-body { display: none; }
+.card.open .card-body { display: block; }
+
+/* ========== SPECIFIC BLOCKS ========== */
+.recognition-box, .redflag-box, .confusion-box, .edge-box, .abstraction-box {
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 10px 0;
+  font-size: 0.88rem;
+}
+.recognition-box {
+  background: var(--accent4)0d;
+  border-left: 3px solid var(--accent4);
+}
+.redflag-box {
+  background: var(--danger)0d;
+  border-left: 3px solid var(--danger);
+}
+.confusion-box {
+  background: var(--accent5)0d;
+  border-left: 3px solid var(--accent5);
+}
+.edge-box {
+  background: var(--accent3)0d;
+  border-left: 3px solid var(--accent3);
+}
+.abstraction-box {
+  background: var(--accent2)0d;
+  border-left: 3px solid var(--accent2);
+}
+
+.box-title {
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.recognition-box .box-title { color: var(--accent4); }
+.redflag-box .box-title { color: var(--danger); }
+.confusion-box .box-title { color: var(--accent5); }
+.edge-box .box-title { color: var(--accent3); }
+.abstraction-box .box-title { color: var(--accent2); }
+
+.box-title::before { margin-right: 6px; }
+.recognition-box .box-title::before { content: '✓'; }
+.redflag-box .box-title::before { content: '⚠'; }
+.confusion-box .box-title::before { content: '↔'; }
+.edge-box .box-title::before { content: '◆'; }
+.abstraction-box .box-title::before { content: '◎'; }
+
+ul { padding-left: 20px; margin: 6px 0; }
+li { margin: 4px 0; font-size: 0.88rem; }
+li::marker { color: var(--text-dim); }
+
+/* ========== CODE ========== */
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  margin: 12px 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+}
+p code, li code {
+  background: var(--surface2);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--accent2);
+}
+
+/* ========== DECISION TREE ========== */
+.dt-node {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 8px 0 8px 0;
+  font-size: 0.88rem;
+  position: relative;
+}
+.dt-node.question {
+  border-left: 3px solid var(--accent2);
+  font-weight: 600;
+}
+.dt-node.answer {
+  border-left: 3px solid var(--accent4);
+  background: var(--accent4)08;
+}
+.dt-branch {
+  margin-left: 24px;
+  padding-left: 16px;
+  border-left: 2px dashed var(--border);
+}
+.dt-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+.dt-yes { color: var(--accent4); }
+.dt-no { color: var(--accent1); }
+
+/* ========== TABLES ========== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.82rem;
+}
+th {
+  background: var(--surface2);
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--accent2);
+  border-bottom: 2px solid var(--border);
+}
+td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+tr:hover td { background: var(--surface); }
+
+/* ========== DIFFICULTY TAGS ========== */
+.diff-easy { color: var(--accent4); }
+.diff-med { color: var(--accent5); }
+.diff-hard { color: var(--accent1); }
+.diff-tag {
+  font-size: 0.65rem;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.diff-tag.easy { background: var(--accent4)22; color: var(--accent4); }
+.diff-tag.med { background: var(--accent5)22; color: var(--accent5); }
+.diff-tag.hard { background: var(--accent1)22; color: var(--accent1); }
+
+/* ========== CHEAT SHEET ========== */
+.cheat-rule {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+.cheat-num {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--accent1);
+  min-width: 36px;
+  text-align: right;
+}
+.cheat-text { font-size: 0.9rem; flex: 1; }
+.cheat-text strong { color: var(--accent2); }
+
+/* ========== COMPLEXITY BADGE ========== */
+.complexity {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  background: var(--surface2);
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--accent3);
+}
+
+/* ========== MISC ========== */
+.sep { height: 1px; background: var(--border); margin: 32px 0; }
+.note {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  font-style: italic;
+  margin: 8px 0;
+}
+.inline-tag {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+p { margin: 8px 0; font-size: 0.9rem; }
+
+.pattern-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.pattern-weight {
+  font-size: 0.72rem;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .hero h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.4rem; }
+  pre { font-size: 0.7rem; padding: 10px; }
+  .nav-inner { gap: 2px; }
+  .nav-btn { font-size: 0.7rem; padding: 5px 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <h1>Graph DSA — Interview Playbook</h1>
+    <p class="sub">Pattern Recognition System · Decision Trees · Conceptual Abstractions · Edge Cases</p>
+    <div class="priority-bar">
+      <span class="pb pb-1">P1 BFS/DFS ~30%</span>
+      <span class="pb pb-2">P2 Cycle+Topo ~25%</span>
+      <span class="pb pb-3">P3 Shortest Path ~25%</span>
+      <span class="pb pb-4">P4 DSU/MST ~12%</span>
+      <span class="pb pb-5">P5 Bridges/SCC ~8%</span>
+    </div>
+    <p class="note" style="margin-top:12px">Master P1–P3 → solve ~70% of all graph interview questions</p>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showSection('decision-tree')">Decision Tree</button>
+    <button class="nav-btn" onclick="showSection('p1')">P1: BFS/DFS</button>
+    <button class="nav-btn" onclick="showSection('p2')">P2: Cycle+Topo</button>
+    <button class="nav-btn" onclick="showSection('p3')">P3: Shortest Path</button>
+    <button class="nav-btn" onclick="showSection('p4')">P4: DSU/MST</button>
+    <button class="nav-btn" onclick="showSection('p5')">P5: Bridges/SCC</button>
+    <button class="nav-btn" onclick="showSection('mapping')">Problem Map</button>
+    <button class="nav-btn" onclick="showSection('cheat')">Cheat Sheet</button>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SECTION: DECISION TREE                      -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="section active" id="decision-tree">
+<h2>🌳 Master Decision Tree</h2>
+<p>Given any graph problem, walk this tree using <strong>only observable signals</strong> from the problem statement. No guessing.</p>
+
+<div class="dt-node question">Q1: Is the graph explicitly given, or is it implicit (grid, word transformation, state space)?</div>
+
+<div class="dt-branch">
+  <div class="dt-label dt-yes">→ IMPLICIT (grid / state space)</div>
+  <div class="dt-node question">Q2: Does the problem ask for shortest distance / minimum steps / minimum time?</div>
+  <div class="dt-branch">
+    <div class="dt-label dt-yes">→ YES</div>
+    <div class="dt-node question">Q3: Are all edge weights equal (or unweighted)?</div>
+    <div class="dt-branch">
+      <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent4);font-weight:700">BFS</span> (Pattern 1)</div>
+      <div class="dt-node answer">Examples: Word Ladder, shortest path in grid, Rotten Oranges (min time)</div>
+    </div>
+    <div class="dt-branch">
+      <div class="dt-label dt-no">→ NO (varying costs per cell/edge)</div>
+      <div class="dt-node answer" style="border-left-color:var(--accent3)">→ <span style="color:var(--accent3);font-weight:700">Dijkstra on Grid</span> (Pattern 3). Example: Path with Minimum Effort</div>
+    </div>
+  </div>
+  <div class="dt-branch">
+    <div class="dt-label dt-no">→ NO shortest path</div>
+    <div class="dt-node question">Q4: Does it ask for count of regions / components / flood fill / reachability?</div>
+    <div class="dt-branch">
+      <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent4);font-weight:700">DFS / BFS traversal</span> (Pattern 1)</div>
+      <div class="dt-node answer">Examples: Number of Islands, Surrounded Regions, Flood Fill</div>
+    </div>
+    <div class="dt-branch">
+      <div class="dt-label dt-no">→ NO → Check if it's multi-source spread → <span style="color:var(--accent4);font-weight:700">Multi-source BFS</span> (Pattern 1)</div>
+    </div>
+  </div>
+</div>
+
+<div class="dt-branch">
+  <div class="dt-label dt-no">→ EXPLICIT GRAPH (adjacency list/matrix, edge list)</div>
+  <div class="dt-node question">Q5: Is the graph DIRECTED?</div>
+  <div class="dt-branch">
+    <div class="dt-label dt-yes">→ YES, DIRECTED</div>
+    <div class="dt-node question">Q6: Does it ask for ordering / scheduling / dependencies / "can finish all"?</div>
+    <div class="dt-branch">
+      <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent2);font-weight:700">Topological Sort</span> (Pattern 2)</div>
+      <div class="dt-node answer">If also asks "is it possible?" → Cycle Detection first. Examples: Course Schedule, Alien Dictionary</div>
+    </div>
+    <div class="dt-branch">
+      <div class="dt-label dt-no">→ NO ordering</div>
+      <div class="dt-node question">Q7: Does it mention "safe nodes", "eventually leads to terminal", or cycle-related?</div>
+      <div class="dt-branch">
+        <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent2);font-weight:700">DFS 3-Color Cycle Detection</span> (Pattern 2)</div>
+      </div>
+      <div class="dt-branch">
+        <div class="dt-label dt-no">→ NO</div>
+        <div class="dt-node question">Q8: Does it ask for shortest/cheapest path with weights?</div>
+        <div class="dt-branch">
+          <div class="dt-label dt-yes">→ YES</div>
+          <div class="dt-node question">Q9: Negative weights?</div>
+          <div class="dt-branch">
+            <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent3);font-weight:700">Bellman-Ford</span> (Pattern 3)</div>
+          </div>
+          <div class="dt-branch">
+            <div class="dt-label dt-no">→ NO → Has "at most K stops" constraint?</div>
+            <div class="dt-branch">
+              <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent3);font-weight:700">Modified Bellman-Ford (K+1 iterations)</span></div>
+            </div>
+            <div class="dt-branch">
+              <div class="dt-label dt-no">→ NO → <span style="color:var(--accent3);font-weight:700">Dijkstra</span> (Pattern 3)</div>
+            </div>
+          </div>
+        </div>
+        <div class="dt-branch">
+          <div class="dt-label dt-no">→ NO → Does it ask for "strongly connected" / "condensation"?</div>
+          <div class="dt-branch">
+            <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent5);font-weight:700">Kosaraju's SCC</span> (Pattern 5)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dt-branch">
+    <div class="dt-label dt-no">→ UNDIRECTED</div>
+    <div class="dt-node question">Q10: Does it involve dynamic connectivity / merging / "same group" over time?</div>
+    <div class="dt-branch">
+      <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent4);font-weight:700">Union-Find (DSU)</span> (Pattern 4)</div>
+      <div class="dt-node answer">Examples: Accounts Merge, Number of Components with edges added, Friend Groups</div>
+    </div>
+    <div class="dt-branch">
+      <div class="dt-label dt-no">→ NO dynamic</div>
+      <div class="dt-node question">Q11: Does it ask for Minimum Spanning Tree / minimum cost to connect all?</div>
+      <div class="dt-branch">
+        <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent4);font-weight:700">Kruskal's (edge list) or Prim's (adj list)</span> (Pattern 4)</div>
+      </div>
+      <div class="dt-branch">
+        <div class="dt-label dt-no">→ NO MST</div>
+        <div class="dt-node question">Q12: "Critical connections / edges / servers"?</div>
+        <div class="dt-branch">
+          <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent5);font-weight:700">Tarjan's Bridges / Articulation Points</span> (Pattern 5)</div>
+        </div>
+        <div class="dt-branch">
+          <div class="dt-label dt-no">→ NO → Q13: Bipartite / 2-coloring / odd-cycle check?</div>
+          <div class="dt-branch">
+            <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent4);font-weight:700">BFS 2-Coloring</span> (Pattern 1)</div>
+          </div>
+          <div class="dt-branch">
+            <div class="dt-label dt-no">→ NO → Q14: Cycle detection in undirected?</div>
+            <div class="dt-branch">
+              <div class="dt-label dt-yes">→ YES → <span style="color:var(--accent2);font-weight:700">DFS with parent tracking or Union-Find</span> (Pattern 2/4)</div>
+            </div>
+            <div class="dt-branch">
+              <div class="dt-label dt-no">→ Fall back to <span style="color:var(--accent4);font-weight:700">BFS/DFS traversal</span> (Pattern 1)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dt-branch">
+  <div class="dt-label" style="color:var(--text-dim)">→ ALL-PAIRS needed? (every node to every node)</div>
+  <div class="dt-node answer" style="border-left-color:var(--accent3)">→ <span style="color:var(--accent3);font-weight:700">Floyd-Warshall</span> O(V³) (Pattern 3). Example: City with smallest number of neighbors at threshold distance</div>
+</div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PATTERN 1: BFS / DFS                        -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="p1">
+<div class="pattern-header">
+  <h2>Pattern 1: BFS / DFS Traversal</h2>
+  <span class="pattern-weight" style="background:var(--accent1)22;color:var(--accent1)">~30% Interview Weight</span>
+</div>
+
+<p><strong>Core Intuition:</strong> DFS = single torch in a cave, go deep then backtrack. BFS = ripple in pond, expand level by level. Need all reachable / components → DFS. Need shortest in unweighted / level-order → BFS.</p>
+
+<div class="recognition-box">
+  <div class="box-title">Recognition Checklist</div>
+  <ul>
+    <li>Grid (2D matrix) or adjacency list input</li>
+    <li>Keywords: "islands", "connected components", "reachability", "flood fill"</li>
+    <li>Words: "spread", "infect", "region", "component"</li>
+    <li>Cells with 4/8 directional movement → disguised graph</li>
+    <li>Multiple starting points spreading simultaneously → multi-source BFS</li>
+    <li>"Shortest path" in <em>unweighted</em> graph → BFS</li>
+    <li>"2-colorable" / "bipartite" → BFS coloring</li>
+    <li>Boundary-connected analysis → Boundary DFS first, then flip</li>
+  </ul>
+</div>
+
+<div class="redflag-box">
+  <div class="box-title">Red Flags — NOT This Pattern</div>
+  <ul>
+    <li>Graph has weighted edges and asks for shortest → Dijkstra/Bellman-Ford (Pattern 3)</li>
+    <li>"Prerequisites" / "ordering" / "schedule" → Topo Sort (Pattern 2)</li>
+    <li>"Minimum cost to connect all" → MST (Pattern 4)</li>
+    <li>"Critical edge removal disconnects" → Bridges (Pattern 5)</li>
+    <li>Components changing dynamically (edges added over time) → Union-Find (Pattern 4)</li>
+  </ul>
+</div>
+
+<div class="confusion-box">
+  <div class="box-title">Closest Confusions</div>
+  <ul>
+    <li><strong>BFS vs Dijkstra:</strong> BFS only works when all edges cost the same. The moment costs differ → Dijkstra. BFS uses queue; Dijkstra uses priority queue.</li>
+    <li><strong>DFS components vs Union-Find components:</strong> If edges arrive one at a time / dynamically → Union-Find. If graph is static → DFS is simpler.</li>
+    <li><strong>Multi-source BFS vs single BFS:</strong> If multiple starting sources spread simultaneously (rotten oranges, fire spreading) → seed ALL sources at level 0, not run BFS from each.</li>
+    <li><strong>Boundary DFS vs regular DFS:</strong> If the question involves "enclosed" / "surrounded" → start DFS from boundary, mark safe, flip rest.</li>
+  </ul>
+</div>
+
+<div class="abstraction-box">
+  <div class="box-title">Conceptual Abstraction</div>
+  <ul>
+    <li><strong>Underlying abstraction:</strong> Reachability in an unweighted space</li>
+    <li><strong>State:</strong> (node/cell, visited status). In BFS, level = distance from source.</li>
+    <li><strong>Transition:</strong> Move to adjacent unvisited valid node/cell</li>
+    <li><strong>Invariant:</strong> BFS processes nodes in non-decreasing distance order. DFS explores one branch to completion before backtracking.</li>
+  </ul>
+</div>
+
+<h3>Templates</h3>
+
+<h4>DFS on Grid</h4>
+<pre><code>int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};
+
+void dfs(int[][] grid, boolean[][] visited, int r, int c) {
+   if (r < 0 || r >= grid.length || c < 0 || c >= grid[0].length
+       || visited[r][c] || grid[r][c] == 0) return;
+   visited[r][c] = true;
+   for (int[] d : dirs) dfs(grid, visited, r + d[0], c + d[1]);
+}</code></pre>
+
+<h4>BFS on Grid (Level-order)</h4>
+<pre><code>void bfs(int[][] grid, int startR, int startC) {
+   Queue&lt;int[]&gt; queue = new LinkedList&lt;&gt;();
+   queue.offer(new int[]{startR, startC});
+   visited[startR][startC] = true;
+   int level = 0;
+   while (!queue.isEmpty()) {
+       int size = queue.size();
+       for (int i = 0; i &lt; size; i++) {
+           int[] curr = queue.poll();
+           for (int[] d : dirs) {
+               int nr = curr[0]+d[0], nc = curr[1]+d[1];
+               if (isValid(grid,nr,nc) && !visited[nr][nc]) {
+                   visited[nr][nc] = true;
+                   queue.offer(new int[]{nr, nc});
+               }
+           }
+       }
+       level++;
+   }
+}</code></pre>
+
+<h3>Problem Walkthroughs</h3>
+
+<!-- Number of Islands -->
+<div class="card open" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag easy">Easy</span>
+    <h3 style="margin:0">Number of Islands / Provinces / Connected Components</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> "Count number of..." + grid/graph with connected regions.</p>
+    <p><strong>Insight:</strong> Every unvisited <code>1</code> (or node) = new component. DFS/BFS from it marks all connected cells → never double-count.</p>
+    <pre><code>int numIslands(char[][] grid) {
+   int count = 0;
+   for (int i = 0; i &lt; grid.length; i++)
+       for (int j = 0; j &lt; grid[0].length; j++)
+           if (grid[i][j] == '1') {
+               dfs(grid, i, j); // marks entire island
+               count++;
+           }
+   return count;
+}
+void dfs(char[][] grid, int r, int c) {
+   if (r&lt;0||r>=grid.length||c&lt;0||c>=grid[0].length||grid[r][c]!='1') return;
+   grid[r][c] = '0'; // mark in-place
+   dfs(grid,r+1,c); dfs(grid,r-1,c); dfs(grid,r,c+1); dfs(grid,r,c-1);
+}</code></pre>
+    <p><span class="complexity">O(M×N) time</span> <span class="complexity">O(M×N) space (stack)</span></p>
+  </div>
+</div>
+
+<!-- Rotten Oranges -->
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag med">Med</span>
+    <h3 style="margin:0">Rotten Oranges — Multi-source BFS</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> Multiple sources spread simultaneously + "minimum time".</p>
+    <p><strong>Insight:</strong> Enqueue ALL rotten oranges at time=0, BFS level = 1 minute. Brute force O(M²×N²) → multi-source BFS O(M×N).</p>
+    <pre><code>int orangesRotting(int[][] grid) {
+   Queue&lt;int[]&gt; queue = new LinkedList&lt;&gt;();
+   int fresh = 0;
+   for (int i=0; i&lt;grid.length; i++)
+       for (int j=0; j&lt;grid[0].length; j++) {
+           if (grid[i][j]==2) queue.offer(new int[]{i,j});
+           if (grid[i][j]==1) fresh++;
+       }
+   int minutes = 0;
+   int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};
+   while (!queue.isEmpty() && fresh > 0) {
+       minutes++;
+       int size = queue.size();
+       for (int k=0; k&lt;size; k++) {
+           int[] curr = queue.poll();
+           for (int[] d : dirs) {
+               int nr=curr[0]+d[0], nc=curr[1]+d[1];
+               if (nr>=0&&nr&lt;grid.length&&nc>=0&&nc&lt;grid[0].length&&grid[nr][nc]==1) {
+                   grid[nr][nc]=2; fresh--;
+                   queue.offer(new int[]{nr,nc});
+               }
+           }
+       }
+   }
+   return fresh==0 ? minutes : -1;
+}</code></pre>
+    <p><strong>Interview Twist:</strong> Diagonals also spread rot? Extend <code>dirs</code> to 8 directions.</p>
+  </div>
+</div>
+
+<!-- Surrounded Regions -->
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag med">Med</span>
+    <h3 style="margin:0">Surrounded Regions / Number of Enclaves — Boundary DFS</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> "Surrounded", "enclosed", "cannot reach boundary".</p>
+    <p><strong>Trick:</strong> Invert the thinking. DFS from boundary cells first → mark safe → flip the rest.</p>
+    <pre><code>void solve(char[][] board) {
+   int m=board.length, n=board[0].length;
+   // Mark boundary-connected 'O's as 'S'
+   for (int i=0;i&lt;m;i++) { dfsMarkSafe(board,i,0); dfsMarkSafe(board,i,n-1); }
+   for (int j=0;j&lt;n;j++) { dfsMarkSafe(board,0,j); dfsMarkSafe(board,m-1,j); }
+   // Flip: remaining 'O'→'X', 'S'→'O'
+   for (int i=0;i&lt;m;i++)
+       for (int j=0;j&lt;n;j++)
+           board[i][j] = board[i][j]=='S' ? 'O' : 'X';
+}</code></pre>
+  </div>
+</div>
+
+<!-- Word Ladder -->
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag hard">Hard</span>
+    <h3 style="margin:0">Word Ladder I & II — BFS on Implicit Graph</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> Transform word A → B, one char at a time, each intermediate in dictionary.</p>
+    <p><strong>Abstraction:</strong> Each word = node. Edge if differ by 1 char. Shortest transformation = BFS.</p>
+    <p><strong>Optimization:</strong> For each word, generate all O(26×L) neighbors and check set. Don't compare all pairs O(N²×L).</p>
+    <pre><code>int ladderLength(String beginWord, String endWord, List&lt;String&gt; wordList) {
+   Set&lt;String&gt; wordSet = new HashSet&lt;&gt;(wordList);
+   if (!wordSet.contains(endWord)) return 0;
+   Queue&lt;String&gt; queue = new LinkedList&lt;&gt;();
+   queue.offer(beginWord); int steps = 1;
+   while (!queue.isEmpty()) {
+       int size = queue.size();
+       for (int i=0; i&lt;size; i++) {
+           char[] chars = queue.poll().toCharArray();
+           for (int j=0; j&lt;chars.length; j++) {
+               char orig = chars[j];
+               for (char c='a'; c&lt;='z'; c++) {
+                   if (c==orig) continue;
+                   chars[j] = c;
+                   String next = new String(chars);
+                   if (next.equals(endWord)) return steps+1;
+                   if (wordSet.contains(next)) { queue.offer(next); wordSet.remove(next); }
+               }
+               chars[j] = orig;
+           }
+       }
+       steps++;
+   }
+   return 0;
+}</code></pre>
+    <p><strong>Word Ladder II:</strong> BFS for levels + DFS/backtracking to reconstruct ALL shortest paths.</p>
+    <p><span class="complexity">O(N×L×26) time</span> <span class="complexity">O(N) space</span></p>
+  </div>
+</div>
+
+<!-- Bipartite -->
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag med">Med</span>
+    <h3 style="margin:0">Bipartite Check — BFS 2-Coloring</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> "2-colorable", "bipartite", "divide into two groups", "no odd-length cycle".</p>
+    <pre><code>boolean isBipartite(int[][] graph) {
+   int n = graph.length;
+   int[] color = new int[n]; // 0=uncolored, 1=red, -1=blue
+   for (int start=0; start&lt;n; start++) {
+       if (color[start]!=0) continue;
+       Queue&lt;Integer&gt; q = new LinkedList&lt;&gt;();
+       q.offer(start); color[start]=1;
+       while (!q.isEmpty()) {
+           int node = q.poll();
+           for (int nei : graph[node]) {
+               if (color[nei]==0) { color[nei]=-color[node]; q.offer(nei); }
+               else if (color[nei]==color[node]) return false;
+           }
+       }
+   }
+   return true;
+}</code></pre>
+  </div>
+</div>
+
+<div class="edge-box">
+  <div class="box-title">Edge Cases & Pitfalls</div>
+  <ul>
+    <li><strong>BFS: Not marking visited BEFORE pushing to queue</strong> → duplicate processing, TLE. Mark when enqueuing, not when dequeuing.</li>
+    <li><strong>Recursive DFS on large grids (~10⁴ cells)</strong> → stack overflow. Switch to iterative DFS with explicit stack.</li>
+    <li><strong>Forgetting disconnected components</strong> → always loop over ALL nodes, not just from node 0.</li>
+    <li><strong>Word Ladder: not removing from set after visiting</strong> → infinite loop.</li>
+    <li><strong>Surrounded Regions: trying to DFS from interior</strong> → wrong. Must start from boundary.</li>
+    <li><strong>8-direction vs 4-direction:</strong> Read problem carefully. Default is 4 unless stated otherwise.</li>
+  </ul>
+</div>
+
+<h3>Complexity Summary</h3>
+<table>
+  <tr><th>Problem Type</th><th>Time</th><th>Space</th><th>Notes</th></tr>
+  <tr><td>DFS/BFS on grid</td><td>O(M×N)</td><td>O(M×N)</td><td>Stack/queue size</td></tr>
+  <tr><td>DFS/BFS on graph</td><td>O(V+E)</td><td>O(V)</td><td>Adjacency list</td></tr>
+  <tr><td>Word Ladder</td><td>O(N×L×26)</td><td>O(N)</td><td>N=words, L=word length</td></tr>
+  <tr><td>Multi-source BFS</td><td>O(M×N)</td><td>O(M×N)</td><td>All sources seeded upfront</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PATTERN 2: CYCLE + TOPO SORT                -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="p2">
+<div class="pattern-header">
+  <h2>Pattern 2: Cycle Detection + Topological Sort</h2>
+  <span class="pattern-weight" style="background:var(--accent2)22;color:var(--accent2)">~25% Interview Weight</span>
+</div>
+
+<p><strong>Core Intuition:</strong> Directed graphs = dependencies. A→B means A before B. Topo sort = valid ordering. Cycle = circular dependency = impossible. Think course prerequisites.</p>
+
+<div class="recognition-box">
+  <div class="box-title">Recognition Checklist</div>
+  <ul>
+    <li>Keywords: "prerequisites", "dependencies", "ordering", "schedule"</li>
+    <li>"Can you finish all courses?" → cycle detection</li>
+    <li>"Return the order" → topo sort result</li>
+    <li>"Safe nodes" / "eventually leads to terminal" → DFS 3-color</li>
+    <li>DAG + ordering needed → Topo Sort</li>
+    <li>Directed graph + "circular dependency?" → Cycle Detection</li>
+    <li>Undirected cycle check → parent tracking or Union-Find (NOT 3-color)</li>
+    <li>Deduced ordering from comparisons (alien dictionary) → build graph + topo sort</li>
+  </ul>
+</div>
+
+<div class="redflag-box">
+  <div class="box-title">Red Flags — NOT This Pattern</div>
+  <ul>
+    <li>"Shortest path" / "minimum cost" → Pattern 3</li>
+    <li>"Connected components" (no ordering needed) → Pattern 1</li>
+    <li>"Merge groups dynamically" → Pattern 4</li>
+    <li>Undirected graph + no ordering concept → Pattern 1</li>
+  </ul>
+</div>
+
+<div class="confusion-box">
+  <div class="box-title">Closest Confusions</div>
+  <ul>
+    <li><strong>DFS 3-color vs boolean visited[]:</strong> For <em>directed</em> cycle detection, boolean visited is WRONG. You need 3 states (unvisited/visiting/done) to distinguish back edges from cross edges. Using only visited[] can falsely detect cycles from cross edges.</li>
+    <li><strong>Kahn's vs DFS topo sort:</strong> Kahn's (BFS, in-degree) naturally detects cycles (order.size != V). DFS topo sort detects cycles via back edges. Both work; Kahn's is preferred when you also need cycle detection cleanly.</li>
+    <li><strong>Undirected cycle (parent tracking) vs Directed cycle (3-color):</strong> Completely different algorithms. Don't mix them.</li>
+  </ul>
+</div>
+
+<div class="abstraction-box">
+  <div class="box-title">Conceptual Abstraction</div>
+  <ul>
+    <li><strong>Underlying abstraction:</strong> Dependency resolution in a directed graph</li>
+    <li><strong>State:</strong> (node, processing_status: unvisited | visiting | done)</li>
+    <li><strong>Transition:</strong> Follow dependency edge. If you reach a "visiting" node → cycle found.</li>
+    <li><strong>Topo invariant:</strong> A node is added to result only AFTER all its dependents are processed (post-order).</li>
+  </ul>
+</div>
+
+<h3>Approach 1: DFS-Based (Post-order Stack)</h3>
+<pre><code>List&lt;Integer&gt; topoSort(int V, List&lt;List&lt;Integer&gt;&gt; adj) {
+   int[] state = new int[V]; // 0=unvisited, 1=visiting, 2=done
+   Stack&lt;Integer&gt; stack = new Stack&lt;&gt;();
+   for (int i=0; i&lt;V; i++)
+       if (state[i]==0)
+           if (!dfs(i,adj,state,stack)) return new ArrayList&lt;&gt;(); // cycle!
+   List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+   while (!stack.isEmpty()) result.add(stack.pop());
+   return result;
+}
+boolean dfs(int node, List&lt;List&lt;Integer&gt;&gt; adj, int[] state, Stack&lt;Integer&gt; stack) {
+   state[node] = 1;
+   for (int nei : adj.get(node)) {
+       if (state[nei]==1) return false; // back edge = cycle
+       if (state[nei]==0 && !dfs(nei,adj,state,stack)) return false;
+   }
+   state[node] = 2;
+   stack.push(node); // post-order
+   return true;
+}</code></pre>
+
+<h3>Approach 2: Kahn's Algorithm (BFS / In-degree)</h3>
+<p>In-degree 0 = no prerequisites → process first. Remove it, reduce neighbors' in-degrees. Repeat. Nodes remaining = cycle.</p>
+<pre><code>List&lt;Integer&gt; kahnTopoSort(int V, List&lt;List&lt;Integer&gt;&gt; adj) {
+   int[] inDegree = new int[V];
+   for (int u=0; u&lt;V; u++) for (int v : adj.get(u)) inDegree[v]++;
+   Queue&lt;Integer&gt; queue = new LinkedList&lt;&gt;();
+   for (int i=0; i&lt;V; i++) if (inDegree[i]==0) queue.offer(i);
+   List&lt;Integer&gt; order = new ArrayList&lt;&gt;();
+   while (!queue.isEmpty()) {
+       int node = queue.poll(); order.add(node);
+       for (int nei : adj.get(node))
+           if (--inDegree[nei]==0) queue.offer(nei);
+   }
+   return order.size()==V ? order : new ArrayList&lt;&gt;();
+}</code></pre>
+
+<h3>Problem Walkthroughs</h3>
+
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag med">Med</span>
+    <h3 style="margin:0">Course Schedule I & II</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>I</strong> = "Can you finish all?" → detect cycle. <strong>II</strong> = "Return order" → Kahn's result.</p>
+    <pre><code>int[] findOrder(int numCourses, int[][] prerequisites) {
+   List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+   for (int i=0;i&lt;numCourses;i++) adj.add(new ArrayList&lt;&gt;());
+   int[] inDegree = new int[numCourses];
+   for (int[] pre : prerequisites) {
+       adj.get(pre[1]).add(pre[0]);
+       inDegree[pre[0]]++;
+   }
+   Queue&lt;Integer&gt; q = new LinkedList&lt;&gt;();
+   for (int i=0;i&lt;numCourses;i++) if(inDegree[i]==0) q.offer(i);
+   int[] order = new int[numCourses]; int idx=0;
+   while (!q.isEmpty()) {
+       int course = q.poll(); order[idx++] = course;
+       for (int next : adj.get(course))
+           if (--inDegree[next]==0) q.offer(next);
+   }
+   return idx==numCourses ? order : new int[0];
+}</code></pre>
+  </div>
+</div>
+
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag med">Med</span>
+    <h3 style="margin:0">Find Eventual Safe States</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> "Safe" = every path leads to terminal (no cycle). Unsafe = part of or leads to cycle.</p>
+    <p><strong>Approach:</strong> DFS 3-color. Fully processed without cycle → safe (state=2).</p>
+    <pre><code>boolean isSafe(int[][] graph, int[] state, int node) {
+   if (state[node]==1) return false; // in cycle
+   if (state[node]==2) return true;  // confirmed safe
+   state[node] = 1;
+   for (int nei : graph[node])
+       if (!isSafe(graph,state,nei)) return false;
+   state[node] = 2;
+   return true;
+}</code></pre>
+  </div>
+</div>
+
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag hard">Hard</span>
+    <h3 style="margin:0">Alien Dictionary</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> Given sorted words in unknown alphabet → deduce character ordering.</p>
+    <p><strong>Approach:</strong> Compare adjacent words char by char → extract ordering constraints (edges) → topo sort.</p>
+    <pre><code>String alienOrder(String[] words) {
+   Map&lt;Character,Set&lt;Character&gt;&gt; adj = new HashMap&lt;&gt;();
+   Map&lt;Character,Integer&gt; inDegree = new HashMap&lt;&gt;();
+   for (String w : words) for (char c : w.toCharArray()) {
+       adj.putIfAbsent(c, new HashSet&lt;&gt;());
+       inDegree.putIfAbsent(c, 0);
+   }
+   for (int i=0; i&lt;words.length-1; i++) {
+       String w1=words[i], w2=words[i+1];
+       if (w1.length()>w2.length() && w1.startsWith(w2)) return ""; // invalid!
+       for (int j=0; j&lt;Math.min(w1.length(),w2.length()); j++) {
+           char c1=w1.charAt(j), c2=w2.charAt(j);
+           if (c1!=c2) {
+               if (!adj.get(c1).contains(c2)) {
+                   adj.get(c1).add(c2);
+                   inDegree.put(c2, inDegree.get(c2)+1);
+               }
+               break; // only first diff matters
+           }
+       }
+   }
+   // Kahn's BFS
+   Queue&lt;Character&gt; q = new LinkedList&lt;&gt;();
+   for (char c : inDegree.keySet()) if(inDegree.get(c)==0) q.offer(c);
+   StringBuilder sb = new StringBuilder();
+   while (!q.isEmpty()) {
+       char c = q.poll(); sb.append(c);
+       for (char nei : adj.get(c)) {
+           inDegree.put(nei, inDegree.get(nei)-1);
+           if (inDegree.get(nei)==0) q.offer(nei);
+       }
+   }
+   return sb.length()==inDegree.size() ? sb.toString() : "";
+}</code></pre>
+    <p><strong>Critical edge case:</strong> <code>["abc","ab"]</code> → invalid (prefix appears after longer word).</p>
+  </div>
+</div>
+
+<div class="edge-box">
+  <div class="box-title">Edge Cases & Pitfalls</div>
+  <ul>
+    <li><strong>Using only visited[] for directed cycle detection:</strong> WRONG. Need 3 states. Boolean only works for undirected.</li>
+    <li><strong>Forgetting disconnected components:</strong> Always loop over all nodes, not just from node 0.</li>
+    <li><strong>Alien Dictionary prefix case:</strong> <code>["abc","ab"]</code> is invalid input. Must check explicitly.</li>
+    <li><strong>Multiple valid topo orderings:</strong> Problem may accept any. If specific order needed → use priority queue in Kahn's.</li>
+    <li><strong>Self-loops:</strong> A self-loop in a directed graph = cycle of length 1. Handle it.</li>
+  </ul>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PATTERN 3: SHORTEST PATH                    -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="p3">
+<div class="pattern-header">
+  <h2>Pattern 3: Shortest Path Algorithms</h2>
+  <span class="pattern-weight" style="background:var(--accent3)22;color:var(--accent3)">~25% Interview Weight</span>
+</div>
+
+<p><strong>Core Question:</strong> What is the cheapest way to get from A to B?</p>
+
+<table>
+  <tr><th>Scenario</th><th>Algorithm</th><th>Why</th></tr>
+  <tr><td>Unweighted graph</td><td>BFS</td><td>Each edge = cost 1; BFS = min hops</td></tr>
+  <tr><td>Weighted, non-negative</td><td>Dijkstra</td><td>Greedy: expand cheapest known node first</td></tr>
+  <tr><td>Weighted, with negatives</td><td>Bellman-Ford</td><td>Relax all edges V-1 times</td></tr>
+  <tr><td>All pairs</td><td>Floyd-Warshall</td><td>DP on intermediate nodes</td></tr>
+  <tr><td>DAG</td><td>DP on topo order</td><td>Exploit ordering</td></tr>
+</table>
+
+<div class="recognition-box">
+  <div class="box-title">Recognition Checklist</div>
+  <ul>
+    <li>"Shortest path", "minimum cost", "minimum time", "minimum effort"</li>
+    <li>"At most K stops/steps" → Modified Dijkstra or Bellman-Ford</li>
+    <li>"Negative weights" → Bellman-Ford</li>
+    <li>"Shortest path in DAG" → Topo sort + DP</li>
+    <li>Grid with varying costs → Dijkstra on grid</li>
+    <li>"All pairs" / "every node to every node" → Floyd-Warshall</li>
+  </ul>
+</div>
+
+<div class="redflag-box">
+  <div class="box-title">Red Flags — NOT This Pattern</div>
+  <ul>
+    <li>Unweighted shortest path → plain BFS (Pattern 1), not Dijkstra</li>
+    <li>"Connected components" without shortest path → Pattern 1</li>
+    <li>"Ordering / dependencies" → Pattern 2</li>
+    <li>"Minimum cost to connect ALL nodes" → MST (Pattern 4), not shortest path</li>
+  </ul>
+</div>
+
+<div class="confusion-box">
+  <div class="box-title">Closest Confusions</div>
+  <ul>
+    <li><strong>Dijkstra vs BFS:</strong> Dijkstra = weighted (priority queue). BFS = unweighted (regular queue). Using Dijkstra on unweighted is correct but overkill.</li>
+    <li><strong>Dijkstra vs Prim's:</strong> Both use priority queues. Dijkstra minimizes <em>total distance from source</em>. Prim's minimizes <em>single edge weight added to MST</em>. Different greedy criteria.</li>
+    <li><strong>Dijkstra vs Bellman-Ford:</strong> Dijkstra FAILS with negative weights. If negatives possible → must use Bellman-Ford.</li>
+    <li><strong>"Min effort" on grid:</strong> NOT BFS (weights differ). Cost = max diff along path, not sum. Still Dijkstra, but with max instead of sum.</li>
+  </ul>
+</div>
+
+<div class="abstraction-box">
+  <div class="box-title">Conceptual Abstraction</div>
+  <ul>
+    <li><strong>Underlying abstraction:</strong> Optimal path in weighted space (flow/propagation of minimum cost)</li>
+    <li><strong>State:</strong> (node, best_known_distance). Dijkstra: settled when popped from PQ. Bellman-Ford: converges after V-1 passes.</li>
+    <li><strong>Transition:</strong> Relaxation — if going through u to v is cheaper than known dist[v], update it.</li>
+    <li><strong>Dijkstra invariant:</strong> When a node is popped from PQ, its distance is final (only with non-negative weights).</li>
+  </ul>
+</div>
+
+<h3>Dijkstra's Algorithm</h3>
+<pre><code>int[] dijkstra(int src, int V, List&lt;List&lt;int[]&gt;&gt; adj) {
+   int[] dist = new int[V];
+   Arrays.fill(dist, Integer.MAX_VALUE);
+   dist[src] = 0;
+   PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a,b)->a[0]-b[0]);
+   pq.offer(new int[]{0, src});
+   while (!pq.isEmpty()) {
+       int[] curr = pq.poll();
+       int d=curr[0], u=curr[1];
+       if (d > dist[u]) continue; // stale entry
+       for (int[] edge : adj.get(u)) {
+           int v=edge[0], w=edge[1];
+           if (dist[u]+w &lt; dist[v]) {
+               dist[v] = dist[u]+w;
+               pq.offer(new int[]{dist[v], v});
+           }
+       }
+   }
+   return dist;
+}</code></pre>
+<p><span class="complexity">O((V+E) log V)</span> with PQ. Without PQ: O(V²).</p>
+
+<h3>Bellman-Ford</h3>
+<pre><code>int[] bellmanFord(int src, int V, int[][] edges) {
+   int[] dist = new int[V];
+   Arrays.fill(dist, Integer.MAX_VALUE);
+   dist[src] = 0;
+   for (int i=0; i&lt;V-1; i++)
+       for (int[] edge : edges) {
+           int u=edge[0],v=edge[1],w=edge[2];
+           if (dist[u]!=Integer.MAX_VALUE && dist[u]+w &lt; dist[v])
+               dist[v] = dist[u]+w;
+       }
+   // Negative cycle check
+   for (int[] edge : edges)
+       if (dist[edge[0]]+edge[2] &lt; dist[edge[1]]) return new int[]{};
+   return dist;
+}</code></pre>
+<p><span class="complexity">O(VE) time</span> <span class="complexity">O(V) space</span></p>
+
+<h3>Floyd-Warshall</h3>
+<pre><code>void floydWarshall(int[][] dist, int V) {
+   for (int k=0; k&lt;V; k++)
+       for (int i=0; i&lt;V; i++)
+           for (int j=0; j&lt;V; j++)
+               if (dist[i][k]!=1e9 && dist[k][j]!=1e9)
+                   dist[i][j] = Math.min(dist[i][j], dist[i][k]+dist[k][j]);
+}</code></pre>
+<p><span class="complexity">O(V³) time</span> <span class="complexity">O(V²) space</span>. Use case: "city with smallest number of neighbors within threshold distance".</p>
+
+<h3>Problem Walkthroughs</h3>
+
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag med">Med</span>
+    <h3 style="margin:0">Path with Minimum Effort — Grid Dijkstra</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> Grid + varying heights + "minimum effort" (max diff along path, not sum).</p>
+    <p><strong>Twist:</strong> Cost function is <code>max(effort_so_far, |height_diff|)</code>, not sum. Still Dijkstra.</p>
+    <pre><code>int minimumEffortPath(int[][] heights) {
+   int m=heights.length, n=heights[0].length;
+   int[][] effort = new int[m][n];
+   for (int[] row : effort) Arrays.fill(row, Integer.MAX_VALUE);
+   effort[0][0] = 0;
+   PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a,b)->a[0]-b[0]);
+   pq.offer(new int[]{0,0,0});
+   int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};
+   while (!pq.isEmpty()) {
+       int[] curr = pq.poll();
+       int e=curr[0],r=curr[1],c=curr[2];
+       if (r==m-1 && c==n-1) return e;
+       if (e > effort[r][c]) continue;
+       for (int[] d : dirs) {
+           int nr=r+d[0], nc=c+d[1];
+           if (nr&lt;0||nr>=m||nc&lt;0||nc>=n) continue;
+           int ne = Math.max(e, Math.abs(heights[nr][nc]-heights[r][c]));
+           if (ne &lt; effort[nr][nc]) { effort[nr][nc]=ne; pq.offer(new int[]{ne,nr,nc}); }
+       }
+   }
+   return 0;
+}</code></pre>
+  </div>
+</div>
+
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag hard">Hard</span>
+    <h3 style="margin:0">Cheapest Flight Within K Stops — Bellman-Ford Variant</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> Shortest path + "at most K stops" constraint.</p>
+    <p><strong>Why not Dijkstra:</strong> Stop constraint breaks greedy property. Use Bellman-Ford with exactly K+1 iterations.</p>
+    <p><strong>Critical:</strong> Must use <code>temp</code> array to prevent using updated values from same iteration (counts stops correctly).</p>
+    <pre><code>int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+   int[] prices = new int[n];
+   Arrays.fill(prices, Integer.MAX_VALUE);
+   prices[src] = 0;
+   for (int i=0; i&lt;=k; i++) {
+       int[] temp = Arrays.copyOf(prices, n);
+       for (int[] f : flights) {
+           int u=f[0],v=f[1],w=f[2];
+           if (prices[u]!=Integer.MAX_VALUE && prices[u]+w &lt; temp[v])
+               temp[v] = prices[u]+w;
+       }
+       prices = temp;
+   }
+   return prices[dst]==Integer.MAX_VALUE ? -1 : prices[dst];
+}</code></pre>
+  </div>
+</div>
+
+<div class="edge-box">
+  <div class="box-title">Edge Cases & Pitfalls</div>
+  <ul>
+    <li><strong>Dijkstra with negative weights:</strong> WRONG results. No fix. Use Bellman-Ford.</li>
+    <li><strong>Missing <code>if (d > dist[u]) continue;</code> in Dijkstra:</strong> Processes stale PQ entries → TLE.</li>
+    <li><strong>K-stops without temp array:</strong> Propagates updates within same iteration → wrong stop count.</li>
+    <li><strong>Integer overflow in relaxation:</strong> Check <code>dist[u] != MAX_VALUE</code> before adding weight.</li>
+    <li><strong>Floyd-Warshall initialization:</strong> dist[i][i] = 0, dist[i][j] = INF if no edge. Missing self-loop zero → wrong.</li>
+  </ul>
+</div>
+
+<h3>Complexity Summary</h3>
+<table>
+  <tr><th>Algorithm</th><th>Time</th><th>Space</th><th>Handles Negatives?</th></tr>
+  <tr><td>BFS (unweighted)</td><td>O(V+E)</td><td>O(V)</td><td>N/A</td></tr>
+  <tr><td>Dijkstra</td><td>O((V+E) log V)</td><td>O(V)</td><td>No</td></tr>
+  <tr><td>Bellman-Ford</td><td>O(VE)</td><td>O(V)</td><td>Yes</td></tr>
+  <tr><td>Floyd-Warshall</td><td>O(V³)</td><td>O(V²)</td><td>Yes</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PATTERN 4: DSU / MST                        -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="p4">
+<div class="pattern-header">
+  <h2>Pattern 4: Disjoint Set Union (DSU) + MST</h2>
+  <span class="pattern-weight" style="background:var(--accent4)22;color:var(--accent4)">~12% Interview Weight</span>
+</div>
+
+<p><strong>Core Intuition:</strong> DSU answers "Are these two in the same component?" blazingly fast. Think of a forest of trees — each tree = component, root = ID. Merging = linking roots. Union-Find is to connectivity what a hash map is to lookup.</p>
+
+<div class="recognition-box">
+  <div class="box-title">Recognition Checklist</div>
+  <ul>
+    <li>"Group", "merge", "connect", "same component" <strong>dynamically</strong></li>
+    <li>"Number of connected components" with edges added <strong>over time</strong></li>
+    <li>MST (Minimum Spanning Tree) — Kruskal's uses DSU</li>
+    <li>"Accounts merge", "similar strings", "friend groups"</li>
+    <li>"Minimum cost to connect all nodes/cities" → MST</li>
+  </ul>
+</div>
+
+<div class="redflag-box">
+  <div class="box-title">Red Flags — NOT This Pattern</div>
+  <ul>
+    <li>Static graph components count → DFS/BFS simpler (Pattern 1)</li>
+    <li>"Shortest path between A and B" → Pattern 3 (MST ≠ shortest path)</li>
+    <li>"Ordering / dependencies" → Pattern 2</li>
+    <li>Directed graph → DSU doesn't handle direction</li>
+  </ul>
+</div>
+
+<div class="confusion-box">
+  <div class="box-title">Closest Confusions</div>
+  <ul>
+    <li><strong>Prim's vs Dijkstra:</strong> Both use PQ. Prim's minimizes <em>edge weight added to tree</em>. Dijkstra minimizes <em>cumulative distance from source</em>. Different objective!</li>
+    <li><strong>Kruskal's vs Prim's:</strong> Kruskal's = sort all edges globally, use DSU. Prim's = grow from one node, use PQ. Kruskal's better for sparse/edge-list; Prim's for dense/adj-list.</li>
+    <li><strong>DSU vs DFS for components:</strong> Static graph → DFS. Dynamic (edges arriving) → DSU.</li>
+  </ul>
+</div>
+
+<div class="abstraction-box">
+  <div class="box-title">Conceptual Abstraction</div>
+  <ul>
+    <li><strong>Underlying abstraction:</strong> Dynamic connectivity maintenance</li>
+    <li><strong>State:</strong> parent[] array — forest of trees representing component membership</li>
+    <li><strong>Transition:</strong> <code>union(x,y)</code> merges two trees. <code>find(x)</code> returns root (with path compression).</li>
+    <li><strong>Invariant:</strong> <code>find(x)==find(y)</code> iff x and y are in the same component. With path compression + union by rank: O(α(N)) ≈ O(1) amortized per operation.</li>
+  </ul>
+</div>
+
+<h3>DSU Template</h3>
+<pre><code>class DSU {
+   int[] parent, rank; int components;
+   DSU(int n) {
+       parent=new int[n]; rank=new int[n]; components=n;
+       for (int i=0;i&lt;n;i++) parent[i]=i;
+   }
+   int find(int x) {
+       if (parent[x]!=x) parent[x]=find(parent[x]); // path compression
+       return parent[x];
+   }
+   boolean union(int x, int y) {
+       int px=find(x), py=find(y);
+       if (px==py) return false;
+       if (rank[px]&lt;rank[py]) {int t=px;px=py;py=t;}
+       parent[py]=px;
+       if (rank[px]==rank[py]) rank[px]++;
+       components--;
+       return true;
+   }
+}</code></pre>
+
+<h3>Kruskal's MST</h3>
+<p>Sort edges by weight. Greedily add cheapest edge that doesn't form a cycle (DSU checks).</p>
+<pre><code>int kruskalMST(int V, int[][] edges) {
+   Arrays.sort(edges, (a,b)->a[2]-b[2]);
+   DSU dsu = new DSU(V);
+   int mstWeight = 0;
+   for (int[] edge : edges)
+       if (dsu.union(edge[0],edge[1])) mstWeight += edge[2];
+   return mstWeight;
+}</code></pre>
+
+<h3>Prim's MST</h3>
+<p>Grow MST greedily from start node. Always pick cheapest edge to unvisited node.</p>
+<pre><code>int primMST(int V, List&lt;List&lt;int[]&gt;&gt; adj) {
+   boolean[] inMST = new boolean[V];
+   PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a,b)->a[0]-b[0]);
+   pq.offer(new int[]{0,0}); int total=0;
+   while (!pq.isEmpty()) {
+       int[] curr=pq.poll(); int w=curr[0],u=curr[1];
+       if (inMST[u]) continue;
+       inMST[u]=true; total+=w;
+       for (int[] edge : adj.get(u))
+           if (!inMST[edge[0]]) pq.offer(new int[]{edge[1],edge[0]});
+   }
+   return total;
+}</code></pre>
+
+<h3>Problem Walkthroughs</h3>
+
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag med">Med</span>
+    <h3 style="margin:0">Accounts Merge</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Signal:</strong> Merge accounts sharing an email → "same component" via shared key.</p>
+    <p><strong>Approach:</strong> Map each email to an account ID. If email already seen → union current account with previous. Group by root.</p>
+    <pre><code>List&lt;List&lt;String&gt;&gt; accountsMerge(List&lt;List&lt;String&gt;&gt; accounts) {
+   DSU dsu = new DSU(accounts.size());
+   Map&lt;String,Integer&gt; emailToId = new HashMap&lt;&gt;();
+   for (int i=0; i&lt;accounts.size(); i++)
+       for (int j=1; j&lt;accounts.get(i).size(); j++) {
+           String email = accounts.get(i).get(j);
+           if (emailToId.containsKey(email)) dsu.union(i, emailToId.get(email));
+           else emailToId.put(email, i);
+       }
+   Map&lt;Integer,TreeSet&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
+   for (var e : emailToId.entrySet()) {
+       int root = dsu.find(e.getValue());
+       groups.computeIfAbsent(root, k->new TreeSet&lt;&gt;()).add(e.getKey());
+   }
+   List&lt;List&lt;String&gt;&gt; result = new ArrayList&lt;&gt;();
+   for (var e : groups.entrySet()) {
+       List&lt;String&gt; merged = new ArrayList&lt;&gt;();
+       merged.add(accounts.get(e.getKey()).get(0));
+       merged.addAll(e.getValue());
+       result.add(merged);
+   }
+   return result;
+}</code></pre>
+  </div>
+</div>
+
+<div class="card" onclick="this.classList.toggle('open')">
+  <div class="card-header">
+    <span class="tag diff-tag hard">Hard</span>
+    <h3 style="margin:0">Making a Large Island</h3>
+    <span class="arrow">▶</span>
+  </div>
+  <div class="card-body">
+    <p><strong>Approach:</strong> Label each island (DFS/BFS) with ID, store sizes. For each <code>0</code> cell, check 4 neighbors → potential size = 1 + sum of distinct neighboring island sizes (use Set to avoid double-counting same island).</p>
+  </div>
+</div>
+
+<div class="edge-box">
+  <div class="box-title">Edge Cases & Pitfalls</div>
+  <ul>
+    <li><strong>Comparing <code>parent[x]==parent[y]</code> instead of <code>find(x)==find(y)</code>:</strong> WRONG without path compression applied. Always use <code>find()</code>.</li>
+    <li><strong>Kruskal's without path compression:</strong> Degrades to O(N) per find → significant slowdown.</li>
+    <li><strong>Making a Large Island: not deduplicating neighboring islands:</strong> Can count same island multiple times via different neighbor cells.</li>
+  </ul>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PATTERN 5: BRIDGES / SCC                    -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="p5">
+<div class="pattern-header">
+  <h2>Pattern 5: Bridges, Articulation Points & SCCs</h2>
+  <span class="pattern-weight" style="background:var(--accent5)22;color:var(--accent5)">~8% Interview Weight</span>
+</div>
+
+<p><strong>Core Intuition:</strong> Graph vulnerability questions. Bridge = edge whose removal disconnects graph. Articulation point = vertex whose removal disconnects. SCCs = maximal groups where every node reaches every other (directed). Think network of cities: bridge road, critical hub, islands of mutual reachability.</p>
+
+<div class="recognition-box">
+  <div class="box-title">Recognition Checklist</div>
+  <ul>
+    <li>"Critical connections / edges" → Bridges (Tarjan's)</li>
+    <li>"Critical nodes / servers" → Articulation Points</li>
+    <li>"Strongly connected", "condensation graph" → SCCs (Kosaraju's)</li>
+    <li>Network reliability, circuit design, dependency analysis</li>
+  </ul>
+</div>
+
+<div class="redflag-box">
+  <div class="box-title">Red Flags — NOT This Pattern</div>
+  <ul>
+    <li>"Connected components" (counting, not vulnerability) → Pattern 1</li>
+    <li>"Minimum cost to connect all" → MST (Pattern 4)</li>
+    <li>Undirected simple cycle detection → Pattern 2</li>
+  </ul>
+</div>
+
+<div class="confusion-box">
+  <div class="box-title">Closest Confusions</div>
+  <ul>
+    <li><strong>Bridges vs Articulation Points:</strong> Bridges = critical EDGES. APs = critical VERTICES. Tarjan's works for both but with slightly different conditions.</li>
+    <li><strong>SCCs (directed) vs Connected Components (undirected):</strong> SCCs require mutual reachability in directed graph. Undirected components are simpler — just DFS/BFS.</li>
+    <li><strong>Tarjan's vs Kosaraju's:</strong> Tarjan's finds bridges/APs in undirected. Kosaraju's finds SCCs in directed. Different algorithms, different problems.</li>
+  </ul>
+</div>
+
+<div class="abstraction-box">
+  <div class="box-title">Conceptual Abstraction</div>
+  <ul>
+    <li><strong>Underlying abstraction:</strong> Structural vulnerability / strong connectivity in graph</li>
+    <li><strong>State:</strong> disc[u] = discovery time, low[u] = lowest disc reachable via DFS subtree</li>
+    <li><strong>Transition:</strong> DFS tree edges vs back edges. Back edge to ancestor = "escape route" → NOT a bridge.</li>
+    <li><strong>Bridge condition:</strong> <code>low[v] > disc[u]</code> means v cannot reach u's ancestors → edge u-v is a bridge.</li>
+  </ul>
+</div>
+
+<h3>Tarjan's Algorithm (Bridges)</h3>
+<pre><code>List&lt;List&lt;Integer&gt;&gt; criticalConnections(int n, List&lt;List&lt;Integer&gt;&gt; connections) {
+   List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+   for (int i=0;i&lt;n;i++) adj.add(new ArrayList&lt;&gt;());
+   for (List&lt;Integer&gt; c : connections) {
+       adj.get(c.get(0)).add(c.get(1));
+       adj.get(c.get(1)).add(c.get(0));
+   }
+   int[] disc=new int[n], low=new int[n]; Arrays.fill(disc,-1);
+   List&lt;List&lt;Integer&gt;&gt; bridges = new ArrayList&lt;&gt;();
+   dfs(0,-1,0,disc,low,adj,bridges);
+   return bridges;
+}
+void dfs(int u, int parent, int time, int[] disc, int[] low,
+        List&lt;List&lt;Integer&gt;&gt; adj, List&lt;List&lt;Integer&gt;&gt; bridges) {
+   disc[u]=low[u]=time++;
+   for (int v : adj.get(u)) {
+       if (v==parent) continue;
+       if (disc[v]==-1) {
+           dfs(v,u,time,disc,low,adj,bridges);
+           low[u]=Math.min(low[u],low[v]);
+           if (low[v]>disc[u]) bridges.add(Arrays.asList(u,v)); // bridge!
+       } else {
+           low[u]=Math.min(low[u],disc[v]); // back edge
+       }
+   }
+}</code></pre>
+
+<h3>Kosaraju's Algorithm (SCCs)</h3>
+<p>Two-pass DFS: (1) DFS on original, push to stack by finish order. (2) Transpose graph (reverse all edges). (3) Pop stack, DFS on transposed → each DFS tree = one SCC.</p>
+<pre><code>void kosaraju(int V, List&lt;List&lt;Integer&gt;&gt; adj) {
+   boolean[] visited = new boolean[V];
+   Stack&lt;Integer&gt; stack = new Stack&lt;&gt;();
+   for (int i=0;i&lt;V;i++) if(!visited[i]) dfs1(i,adj,visited,stack);
+   List&lt;List&lt;Integer&gt;&gt; transposed = transpose(adj, V);
+   Arrays.fill(visited, false);
+   int sccCount = 0;
+   while (!stack.isEmpty()) {
+       int node = stack.pop();
+       if (!visited[node]) { dfs2(node,transposed,visited); sccCount++; }
+   }
+}</code></pre>
+
+<table>
+  <tr><th>Algorithm</th><th>Time</th><th>Space</th></tr>
+  <tr><td>Tarjan's (Bridges/AP)</td><td>O(V+E)</td><td>O(V)</td></tr>
+  <tr><td>Kosaraju's (SCCs)</td><td>O(V+E)</td><td>O(V)</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PROBLEM-TO-PATTERN MAPPING                  -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="mapping">
+<h2>Problem → Pattern Mapping</h2>
+
+<table>
+  <tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Key Signal</th><th>Why This Pattern</th></tr>
+  <tr>
+    <td>Number of Islands</td><td style="color:var(--accent1)">P1: DFS</td><td><span class="diff-tag easy">Easy</span></td>
+    <td>"count" + grid regions</td><td>Count connected components via traversal</td>
+  </tr>
+  <tr>
+    <td>Number of Provinces</td><td style="color:var(--accent1)">P1: DFS</td><td><span class="diff-tag easy">Easy</span></td>
+    <td>"connected components" + adjacency matrix</td><td>Same as islands but on explicit graph</td>
+  </tr>
+  <tr>
+    <td>Flood Fill</td><td style="color:var(--accent1)">P1: DFS</td><td><span class="diff-tag easy">Easy</span></td>
+    <td>"fill" + grid + starting cell</td><td>Reachability from single source</td>
+  </tr>
+  <tr>
+    <td>Rotten Oranges</td><td style="color:var(--accent1)">P1: Multi-BFS</td><td><span class="diff-tag med">Med</span></td>
+    <td>Multiple sources + "minimum time" + spread</td><td>Multi-source BFS, level = time unit</td>
+  </tr>
+  <tr>
+    <td>Surrounded Regions</td><td style="color:var(--accent1)">P1: Boundary DFS</td><td><span class="diff-tag med">Med</span></td>
+    <td>"surrounded" + boundary escape</td><td>Invert: mark boundary-safe first, flip rest</td>
+  </tr>
+  <tr>
+    <td>Number of Enclaves</td><td style="color:var(--accent1)">P1: Boundary DFS</td><td><span class="diff-tag med">Med</span></td>
+    <td>"cannot reach boundary"</td><td>Same boundary DFS pattern</td>
+  </tr>
+  <tr>
+    <td>Word Ladder I</td><td style="color:var(--accent1)">P1: BFS</td><td><span class="diff-tag hard">Hard</span></td>
+    <td>Shortest transformation + implicit graph</td><td>BFS on implicit word graph</td>
+  </tr>
+  <tr>
+    <td>Word Ladder II</td><td style="color:var(--accent1)">P1: BFS+DFS</td><td><span class="diff-tag hard">Hard</span></td>
+    <td>ALL shortest paths</td><td>BFS levels + DFS backtrack to reconstruct</td>
+  </tr>
+  <tr>
+    <td>Bipartite Check</td><td style="color:var(--accent1)">P1: BFS Coloring</td><td><span class="diff-tag med">Med</span></td>
+    <td>"2-colorable" / "bipartite" / "odd cycle"</td><td>BFS with alternating colors</td>
+  </tr>
+  <tr>
+    <td>Course Schedule I</td><td style="color:var(--accent2)">P2: Cycle Detection</td><td><span class="diff-tag med">Med</span></td>
+    <td>"can finish all" + prerequisites</td><td>Cycle = impossible to complete</td>
+  </tr>
+  <tr>
+    <td>Course Schedule II</td><td style="color:var(--accent2)">P2: Topo Sort</td><td><span class="diff-tag med">Med</span></td>
+    <td>"return order" + prerequisites</td><td>Kahn's gives valid ordering</td>
+  </tr>
+  <tr>
+    <td>Eventual Safe States</td><td style="color:var(--accent2)">P2: DFS 3-Color</td><td><span class="diff-tag med">Med</span></td>
+    <td>"safe" = no path leads to cycle</td><td>3-color: fully processed without cycle = safe</td>
+  </tr>
+  <tr>
+    <td>Alien Dictionary</td><td style="color:var(--accent2)">P2: Topo Sort</td><td><span class="diff-tag hard">Hard</span></td>
+    <td>Sorted words + unknown ordering</td><td>Extract edges from adjacent word comparisons → topo sort</td>
+  </tr>
+  <tr>
+    <td>Path with Min Effort</td><td style="color:var(--accent3)">P3: Dijkstra</td><td><span class="diff-tag med">Med</span></td>
+    <td>Grid + varying costs + "minimum"</td><td>Weighted grid → Dijkstra (cost = max diff)</td>
+  </tr>
+  <tr>
+    <td>Cheapest Flight K Stops</td><td style="color:var(--accent3)">P3: Bellman-Ford</td><td><span class="diff-tag hard">Hard</span></td>
+    <td>"cheapest" + "at most K stops"</td><td>Stop constraint breaks Dijkstra; use bounded BF</td>
+  </tr>
+  <tr>
+    <td>City Neighbors Threshold</td><td style="color:var(--accent3)">P3: Floyd-Warshall</td><td><span class="diff-tag med">Med</span></td>
+    <td>"all pairs" + threshold</td><td>Need every-node-to-every-node distances</td>
+  </tr>
+  <tr>
+    <td>Accounts Merge</td><td style="color:var(--accent4)">P4: DSU</td><td><span class="diff-tag med">Med</span></td>
+    <td>"merge" + shared key (email)</td><td>Dynamic grouping by shared attribute</td>
+  </tr>
+  <tr>
+    <td>Making a Large Island</td><td style="color:var(--accent4)">P4: DSU+BFS</td><td><span class="diff-tag hard">Hard</span></td>
+    <td>"flip one 0" + maximize island</td><td>Label islands → check neighbors of each 0</td>
+  </tr>
+  <tr>
+    <td>Critical Connections</td><td style="color:var(--accent5)">P5: Tarjan's</td><td><span class="diff-tag hard">Hard</span></td>
+    <td>"critical connections/edges"</td><td>Bridge detection via disc/low arrays</td>
+  </tr>
+</table>
+
+<h3>Difficulty Layering</h3>
+
+<h4 class="diff-easy">Easy — Direct Pattern Recognition</h4>
+<p>Number of Islands, Number of Provinces, Flood Fill. You see grid/graph + "count components" → DFS/BFS immediately. No twist.</p>
+
+<h4 class="diff-med">Medium — Pattern Application with Twists</h4>
+<p>Rotten Oranges (multi-source twist), Surrounded Regions (boundary-inversion twist), Bipartite Check (coloring twist), Course Schedule I/II (dependency → cycle/topo), Eventual Safe States (3-color twist), Path with Min Effort (grid Dijkstra, max instead of sum), Accounts Merge (DSU on non-numeric keys), City with Smallest Neighbors (Floyd-Warshall application).</p>
+
+<h4 class="diff-hard">Hard — Pattern Disguise or Combination</h4>
+<p>Word Ladder I/II (implicit graph construction + BFS), Alien Dictionary (hidden graph extraction + topo sort), Cheapest Flight K Stops (constraint breaks standard algo), Making a Large Island (label + check + dedup), Critical Connections (Tarjan's).</p>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHEAT SHEET                                 -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="cheat">
+<h2>📋 1-Page Interview Cheat Sheet</h2>
+<p class="note">12 rules. No code. Decision logic and insights only. For rapid revision.</p>
+
+<div class="sep"></div>
+
+<div class="cheat-rule"><div class="cheat-num">1</div><div class="cheat-text"><strong>Unweighted shortest path = BFS. Weighted = Dijkstra. Negative weights = Bellman-Ford.</strong> This single rule classifies 90% of shortest-path problems. Don't overthink it.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">2</div><div class="cheat-text"><strong>"Count regions / components" on static graph = DFS/BFS. Dynamic (edges over time) = Union-Find.</strong> The word "dynamically" is your trigger for DSU.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">3</div><div class="cheat-text"><strong>Multiple sources spreading simultaneously = Multi-source BFS.</strong> Seed ALL sources at level 0. Never run separate BFS from each source.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">4</div><div class="cheat-text"><strong>"Prerequisites" / "ordering" / "schedule" = Topological Sort.</strong> If also asks "is it possible?" → detect cycle first. Kahn's (BFS in-degree) handles both cleanly.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">5</div><div class="cheat-text"><strong>Directed cycle detection needs 3 states, not boolean visited[].</strong> Unvisited (0), visiting (1), done (2). Finding a "visiting" node = back edge = cycle. Boolean visited[] only works for undirected.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">6</div><div class="cheat-text"><strong>"Surrounded" / "enclosed" / "boundary" = Invert. DFS from boundary first, mark safe, flip the rest.</strong> Never try to determine "surrounded" from interior — think from the edges inward.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">7</div><div class="cheat-text"><strong>Dijkstra ≠ Prim's.</strong> Dijkstra minimizes total distance from source. Prim's minimizes single edge weight added to MST. Same data structure (PQ), different greedy criterion.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">8</div><div class="cheat-text"><strong>"At most K stops" breaks Dijkstra.</strong> Use Bellman-Ford with K+1 iterations + temp array. The temp array prevents using same-iteration updates (counts stops correctly).</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">9</div><div class="cheat-text"><strong>BFS: mark visited WHEN ENQUEUING, not when dequeuing.</strong> Otherwise duplicates flood the queue → TLE. This is the #1 BFS bug in interviews.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">10</div><div class="cheat-text"><strong>Always loop over ALL nodes to start traversals.</strong> Disconnected components are invisible if you only start from node 0. This applies to DFS, BFS, Kahn's, and coloring.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">11</div><div class="cheat-text"><strong>Union-Find: always use <code>find(x)==find(y)</code>, never <code>parent[x]==parent[y]</code>.</strong> Without path compression, parent[] doesn't point to root. This is a guaranteed bug.</div></div>
+
+<div class="cheat-rule"><div class="cheat-num">12</div><div class="cheat-text"><strong>"Critical edge" = Bridge (Tarjan's). "Critical node" = Articulation Point. "Mutually reachable groups" in directed = SCC (Kosaraju's).</strong> These are rare but high-value differentiators at top-tier companies.</div></div>
+
+<div class="sep"></div>
+
+<h3>80/20 Learning Priority</h3>
+<table>
+  <tr><th>#</th><th>Pattern</th><th>Priority</th><th>Impact</th></tr>
+  <tr><td>1</td><td>BFS/DFS (grids + graphs)</td><td style="color:var(--accent1)">Learn FIRST</td><td>Backbone of everything</td></tr>
+  <tr><td>2</td><td>Cycle Detection + Topo Sort</td><td style="color:var(--accent2)">Learn SECOND</td><td>Extremely common in scheduling/dependency</td></tr>
+  <tr><td>3</td><td>Dijkstra + Shortest Path</td><td style="color:var(--accent3)">Learn THIRD</td><td>Asked at almost every senior interview</td></tr>
+  <tr><td>4</td><td>Union-Find + MST</td><td style="color:var(--accent4)">Medium priority</td><td>High differentiation factor</td></tr>
+  <tr><td>5</td><td>Bridges / SCCs</td><td style="color:var(--accent5)">Low priority</td><td>Hard problems; top-tier companies only</td></tr>
+</table>
+<p style="margin-top:12px"><strong>Master 1–3 → solve ~70% of all graph interview questions. Add 4–5 → confidently tackle medium/hard at any company.</strong></p>
+
+<div class="sep"></div>
+<p class="note" style="text-align:center">Document generated for Vinay Sharma | Graph DSA Interview Preparation | April 2026</p>
+</div>
+
+</div><!-- /container -->
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({top: document.querySelector('.nav').offsetTop, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
